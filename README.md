@@ -197,4 +197,13 @@ Release publish нұсқасындағы Identity кіру бетінің скр
 
 ![Edit нәтижесі](docs/screenshots/15-edit-result.png)
 
+## Нақты тексеру күйі
+
+2026-12-13 тексеру нәтижелері және дәлелдер [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) ішінде. CHECK TEST жауабы [docs/CHECK-TEST.md](docs/CHECK-TEST.md) ішінде. Қорғау жоспары [docs/DEFENSE.md](docs/DEFENSE.md) ішінде.
+
+Бұл машинада IIS/site орнатылмаған. Сондықтан:
+- IIS deployment орындалмады;
+- IIS URL не IIS publish скриншоты ойдан жазылмады;
+- [Identity кіру скриншоты](docs/screenshots/17-identity-login.png) тек loopback Release publish smoke test дәлелі.
+
 Edit формасында жаңа PNG таңдалғаннан кейін Save басылғанда дерекқор жолы жаңарып, тізімде жаңа аватар көрінеді.

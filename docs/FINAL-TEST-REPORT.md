@@ -1,69 +1,64 @@
-# 7-апта: тест жоспары және нәтиже есебі
+# 7-апта: нақты тест нәтижелерінің есебі
 
-Жоба: PersonalProfileApp (ASP.NET Core MVC, .NET 8, SQLite)  
-Қайта тексеру күні: 2026-12-07
-Қайта тексерілген нұсқа: Identity миграциясы және рөлдік authorization қосылған Release жинағы
+Жоба: PersonalProfileApp (ASP.NET Core MVC, .NET 8, SQLite)
+Тексеру күні: 2026-12-13
+Тексеру нұсқасы: Release publish
+Тексеру ортасы: оқшауланған loopback SQLite дерекқоры, `http://127.0.0.1:5097`
+IIS: бұл машинада нақты IIS worker/site орнатылмады, сондықтан IIS deployment жасалмады.
 
-## Нәтижелер
+«Өтті» мәртебесі тек нақты Browser/HTTP тексеруден, migration/build/publish нәтижесінен немесе сервер журналынан дәлел алған сценарийлерге берілді.
 
-«Өтті» мәртебесі тек осы тексеру кезінде нақты орындалған тексеруге беріледі. Репозиторийдегі бұрынғы скриншоттар функционалдың бұрын көрсетілгенін дәлелдейді, бірақ осы есептегі қайта орындалған тест болып саналмайды.
+| ID | Бастапқы шарт | Нақты қадамдар | Күтілетін нәтиже | Нәтиже | Дәлел |
+|---|---|---|---|---|---|
+| T01 | Оқшауланған SQLite; тіркелу бетін ашуға болады | Реалды browser тіркеуі: email/password өрістерін толтырып submit | Пайдаланушы Student рөлімен құрылып, студенттер тізімі ашылады | **Өтті** | [Admin тізімі](screenshots/admin-student-list.png), [кіру беті](screenshots/17-identity-login.png) |
+| T02 | Тест пайдаланушы; дұрыс емес пароль | Бірнеше wrong-password попыткасы және бесініші әрекет | Жалпы қате және бес талпыныстан кейін lockout | **Өтті** | [Lockout screenshot](screenshots/identity-lockout.png); Browser body-да «Кіру уақытша бұғатталды» |
+| T03 | Student тіркеліп кірді | `/Students/Create`, `/Students/Edit/1`, direct POST `/Students/Delete/1` | Create/Edit/Delete үшін AccessDenied | **Өтті** | Create/Edit URL-і AccessDenied; Delete fetch final URL `Account/AccessDenied` |
+| T04 | Admin bootstrap бар; Admin кірді | Admin арқылы студент Create/Edit/Delete | Admin-only батырмалар және CRUD өзгереді | **Өтті** | [Admin list](screenshots/admin-student-list.png); Browser CRUD нәтижелері |
+| T05 | Аты немесе мамандық бойынша іздеу | Browser: `Асыл` және `Информатика` іздеу | Тек сәйкес студенттер | **Өтті** | [Нәтиже скриншоты](screenshots/02-search-result.png); Browser аты және мамандық шарты true |
+| T06 | `а` шарты 5-тен көп нәтиже | Page 1/2/3 ашу | `searchString` бет сілтемелерінде сақталады | **Өтті** | [Search/pagination](screenshots/06-search-pagination.png); URL `searchString=а&pageNumber=2`, UI `Бет 2 / 3` |
+| T07 | Дұрыс PNG және JPEG test-файлдары | Create формасына PNG және JPEG жүктеу | Екі файл `<img>` ретінде көрінеді | **Өтті** | [Valid JPEG/PNG](screenshots/07-valid-jpeg-png.png); Browser img count PNG=1, JPEG=1 |
+| T08 | `.txt`, `.gif`, fake `.png` бар | Үшеуін Create формасына жүктеу | Кеңейтім/MIME/magic bytes қатесі; дерекқорға файл жазылмайды | **Өтті** | [Invalid uploads](screenshots/08-invalid-types.png); Browser txt/gif/fake барлығы validation алынды |
+| T09 | Production environment; Error route | Release app-тен `/Home/Error` және CSS HTTP тексеру | Жалпы Error беті, жауапта stack trace жоқ | **Өтті** | HTTP Error 200, `ErrorHasStackTrace=false` |
+| T10 | Release publish; migration қолданылған SQLite | Publish бумасынан Production loopback серверін іске қосу | Login/CSS/student list іске қосылады | **Өтті** | HTTP Login 200, CSS 200, [Identity login](screenshots/17-identity-login.png) |
+| T11 | Create міндетті өрістер бос | Browser: бос Create submit | Үш Required хатары; студент құрылмайды | **Өтті** | [Required fields](screenshots/11-required-fields.png); Browser T11=true |
+| T12 | PNG бар Student; Edit Specialty бос | Edit Specialty-ті бос қалдырып submit | Required қате және бұрынғы `/uploads/...png` сақталады | **Өтті** | [Invalid Edit](screenshots/12-invalid-edit-avatar.png); old/new src бірдей |
+| T13 | 2,097,153 байт PNG | Browser Create upload | 2 MB-шек қатесі; студент/файл сақталмайды | **Өтті** | [Oversize](screenshots/13-oversize.png); Browser T13=true |
+| T14 | Суретсіз Student | Create → Edit → Delete browser | Үш операция суретсіз жұмыс істейді; Delete соңында табылмайды | **Өтті** | [No-image CRUD](screenshots/14-no-image-crud-final.png); created=true, edited=true, deleted=true |
+| T15 | Layout CSS link бар | Production серверінен `/css/site.css` GET | HTTP 200 және CSS жауап | **Өтті** | HTTP CSS 200, length 2198 |
 
-| ID | Бастапқы шарт және әрекет | Күтілетін нәтиже | Нәтиже |
-|---|---|---|---|
-| T01 | Тіркелу бетінен дұрыс деректермен тіркелу | Пайдаланушы құрылады және Student рөлі беріледі | **Өтті (2026-12-07)** — тіркелген пайдаланушы бірден кіріп, студенттер тізімін көрді; кейін Admin Create бетіне жіберілмеді |
-| T02 | Қате құпиясөзбен кіру | Кіруге рұқсат берілмейді | **Өтті (2026-12-07)** — жалпы кіру қатесі көрсетіліп, қорғалған бет Login-ге қайта бағыттады |
-| T03 | Student арқылы Admin әрекетін ашу | Қолжетімділік берілмейді | **Өтті (2026-12-07)** — Student GET және жалған POST `Students/Create` сұрауларында AccessDenied алды; жазба құрылмады. Admin рөлімен Create беті ашылды |
-| T04 | Admin ретінде студент қосу және өзгерту | Жазба дерекқорда сақталып, өзгерген мәндер оқылады | **Өтті (2026-12-07)** — Admin арқылы жазба жасалып, Edit-тен кейін аты/мамандығы қайта оқылды |
-| T05 | Аты және мамандығы бойынша іздеу | Сәйкес жазба ғана көрсетіледі | **Өтті (2026-12-07)** — аты және мамандық бөліктері бойынша іздеу жаңа жазбаны тапты |
-| T06 | Іздеу шартымен келесі бетке өту | Екінші бет ашылып, сүзгі сақталады | **Өтті (2026-12-07)** — `а` шартымен `Бет 2 / ...` ашылып, сұрау сақталды |
-| T07 | Жарамды PNG және JPEG жүктеу | Файлдар профильде көрінеді | **Өтті (2026-12-07)** — екі сурет Admin арқылы жүктеліп, екі avatar URL HTTP 200 қайтарды |
-| T08 | PNG деп аталған жалған мазмұн және `.txt` жүктеу | Екі файл қабылданбай, сақталмайды | **Өтті (2026-12-07)** — magic-bytes және кеңейтім қателері көрсетіліп, uploads саны өзгермеді |
-| T09 | Production конфигурациясында тесттік ортада дерекқор қатесін туғызу | Stack trace пайдаланушыға көрінбейді; қатені middleware журналдайды | **Өтті (2026-12-04)** — жарамсыз SQLite жолы HTTP 500 және жалпы Error бетіне әкелді; stack trace жауапта жоқ, SQLite қатесі сервер журналында жазылды |
-| T10 | Release publish жинағын таза уақытша SQLite дерекқорымен іске қосу | Кіру және негізгі студенттер беті жұмыс істейді | **Өтті (2026-12-07)** — миграцияланған SQLite-пен Production publish іске қосылды; Student тіркеліп, Admin кіріп, тізім/Create беттерін аша алды |
-| T11 | Create формасында аты, тегі және мамандықты бос жіберу | Үш валидация қатесі көрінеді, жазба сақталмайды | **Өтті (2026-12-07)** — `Аты міндетті`, `Тегі міндетті`, `Мамандық міндетті` хабарламалары қайтты; бірегей іздеу жаңа жазба жоқ екенін растады |
-| T12 | Edit формасында міндетті өрісті бос қалдыру | Қате көрсетіледі және бұрынғы аватар сақталып көрінеді | **Өтті (2026-12-07)** — валидация жауабында бұрынғы сурет URL-і қалды, сурет HTTP 200 берді |
-| T13 | Create формасына 2 MB-тан үлкен файл жіберу | Өлшем қатесі көрсетіліп, файл да, студент те сақталмайды | **Өтті (2026-12-07)** — 2,097,153 байттық PNG HTTP 200 валидация бетін қайтарды және «Сурет өлшемі 2 MB-тан аспауы керек» қатесі шықты; студент пен файл сақталмады |
-| T14 | Суретсіз Create → Edit → Delete | Жазба өзгерістері сақталып, жойылған жазба табылмайды | **Өтті (2026-12-07)** — жазба жасалды, өзгертілген аты/мамандығы қайта оқылды, Delete-тен кейін Details HTTP 404 қайтарды; жүктеу бумасы өзгермеді |
-| T15 | Layout жүктейтін CSS ресурсына сұрау жіберу | Статикалық CSS файл HTTP 200 қайтарады | **Өтті (2026-12-07)** — `wwwroot/css/site.css` қосылып жарияланды; Production publish-тен CSS сұрауы HTTP 200 қайтарды |
+## Ақаулар: нақты себебі → шешімі → қайта тексеру
 
-## Табылған ақаулар: себеп → түзету → қайта тексеру
+1. **Edit валидациясынан кейін аватар жоғалуы**
+   - Файл: `PersonalProfileApp/Controllers/StudentsController.cs`
+   - Себеп: POST Edit барысында жай model binding ProfileImagePath-ты сақтамай, ModelState invalid болғанда студент моделі бұрынғы DB жолынсыз қайта көрсетілген.
+   - Шешімі: invalid тармаққа дейін existing student жүктеліп, `student.ProfileImagePath = existing.ProfileImagePath` қайта тағайындалды.
+   - Қайта тексеру: T12-де бұрынғы `/uploads/5728...png` src invalid edit жауапында да сол src болды.
+2. **Multipart 2 MB шегі action-ге жетпей қалған**
+   - Файл: `PersonalProfileApp/Controllers/StudentsController.cs:87-88`, `:148-149`
+   - Себеп: request/form limit және action image limit бір шек болғанда multipart қате HTTP 400-мен action-валидацияға жетпей қалуға болады.
+   - Шешімі: request limit 3 MB, image service 2 MB ретінде қалды.
+   - Қайта тексеру: T13-де 2,097,153 байт файл Browser-де HTTP 200 validation бетіне жетіп, «2 MB» қатесін берді.
+3. **Layout-та CSS 404**
+   - Файл: `PersonalProfileApp/Views/Shared/_Layout.cshtml:7`, `PersonalProfileApp/wwwroot/css/site.css`
+   - Себеп: layout CSS-ке сілтесе, жариялау бумасында файл болмаса немесе файл каталогтан тыс ішкісайта қосылса 404 болады.
+   - Шешімі: CSS wwwroot ішінде қосылып, publish құрамында болды және layout `asp-append-version` қолданды.
+   - Қайта тексеру: T15 `/css/site.css` HTTP 200, 2198 байт қайтарды.
+4. **Бастапқы Identity/Student/Admin бөлу**
+   - Файл: `PersonalProfileApp/Program.cs:11-18`, `PersonalProfileApp/Controllers/StudentsController.cs`
+   - Себеп: Identity, role және server action authorization жоқ.
+   - Шешімі: Identity services, Student/Admin ролі, Student registration және Admin-only Create/Edit/Delete атрибуттары қосылды.
+   - Қайта тексеру: T01-T04 Browser-де Student AccessDenied және Admin CRUD қаралды.
 
-1. **Production қатесін өңдеу**
-   - **Себеп:** `Program.cs` `/Home/Error` бағытына жіберген, бірақ бастапқы нұсқада `HomeController` және Error беті болмаған; Production қатесінде қосымша 404 шығуы мүмкін еді.
-   - **Түзету:** Жалпы мәтін ғана көрсететін `HomeController.Error` және `Views/Home/Error.cshtml` қосылды. Stack trace қолданушы жауабына шығарылмайды.
-   - **Қайта тексеру:** 2026-12-04 күні Production publish-ті жарамсыз SQLite жолымен іске қосқанда HTTP 500 және жалпы Error беті қайтты; жауапта stack trace болмады, SQLite қатесі сервер журналында жазылды (T09).
-2. **Edit валидациясы және бұрынғы аватар**
-   - **Себеп:** Form model файл жолын жібермегендіктен, жарамсыз Edit қайта көрсетілгенде `ProfileImagePath` босап, бар аватар көрінбей қалатын.
-   - **Түзету:** POST Edit бар студентті алдын ала жүктейді және ModelState жарамсыз болса, оның `ProfileImagePath` мәнін қайта көрсетілетін модельге береді.
-   - **Қайта тексеру:** 2026-12-07 күні аватары бар тест студентінің Specialty мәнін бос жібердім. Валидация бетінде бұрынғы `/uploads/...png` жолы сақталды және сурет URL-і HTTP 200 қайтарды (T12).
-3. **README репозиторий сілтемесі**
-   - **Себеп:** README-дегі clone URL ағымдағы тапсыру репозиторийіне сәйкес келмеді.
-   - **Түзету:** Сілтеме жаңа `CabinetCkate/PersonalProfileApp-Week7` public репозиторийіне ауыстырылды.
-   - **Қайта тексеру:** Жаңа репозиторийде `main` тармағы мен `0174c50` commit бар екені GitHub API арқылы тексерілді.
-4. **Жарияланған бетте CSS ресурсы болмады**
-   - **Себеп:** `_Layout.cshtml` `~/css/site.css` файлын сұрайтын, бірақ бастапқы нұсқада сол файл жоқ болғандықтан браузер 404 алатын.
-   - **Түзету:** Жобаға адаптивті негізгі layout стилі бар `wwwroot/css/site.css` қосылды.
-   - **Қайта тексеру:** Жаңадан жарияланған Production көшірмесінде stylesheet сұрауы HTTP 200 қайтарды (T15); скриншот жаңа жарияланған беттен қайта алынды.
-5. **Өлшем шегінен асқан файлға валидация хабарламасы жетпейтін**
-   - **Себеп:** Action request/form limit-і файлдың 2 MB шегімен бірдей болғандықтан, multipart шекарасының қосымша байттары сұрауды action ішіндегі тексеруге жетпей HTTP 400-мен тоқтататын.
-   - **Түзету:** Multipart сұраудың жоғарғы шегі 3 MB болып қойылды; image service-тегі файл шегі 2 MB күйінде қалды. Осылайша шектен сәл үлкен файлға нақты validation қатесі көрсетіледі, ал өте үлкен сұраулар әлі де қабылданбайды.
-   - **Қайта тексеру:** 2,097,153 байттық PNG HTTP 200 validation бетін және «Сурет өлшемі 2 MB-тан аспауы керек» хабарын берді; DB-де студент те, uploads-та файл да пайда болмады (T13).
-6. **Тіркелу және әкімшілік әрекеттерді бөлу болмаған**
-   - **Себеп:** Алғашқы нұсқада Identity, authentication және рөлдік authorization болмаған; студент жазбаларын өзгерту әрекеттері қорғалмаған.
-   - **Түзету:** ASP.NET Core Identity және оның SQLite кестелеріне миграция қосылды. Ашық тіркелу тек `Student` рөлін береді; Create/Edit/Delete серверлік action-дары `Admin` рөлін талап етеді. Bootstrap Admin тек қорғалған орта айнымалылары арқылы дайындалады.
-   - **Қайта тексеру:** Тіркелген Student тізімді ашып, Admin Create әрекетінен AccessDenied алды; қате құпиясөз қабылданбады. Бапталған Admin кіріп, Admin-only Create бетін ашты (T01–T03).
+## Migration және орта
 
-## Осы сессиядағы тексеру
+- `dotnet ef migrations list`-те екі migration `Pending` ретінде көрінді.
+- `dotnet ef database update` оқшауланған `identity-test.db`-ға екі migration-ды қолмен қолдады.
+- `Database.Migrate`/startup migration іске қосылмады.
+- Нәтижеден кейін isolated DB және test uploads өшірілді.
 
-- `dotnet restore PersonalProfileApp.sln`, `dotnet build PersonalProfileApp.sln --no-restore` және `dotnet publish PersonalProfileApp\PersonalProfileApp.csproj -c Release -o .\publish --no-restore` — **өтті**.
-- 2026-12-07 Identity миграциясы оқшауланған SQLite дерекқорына қолмен қолданылды. Admin bootstrap қорғалған орта айнымалыларымен құрылып, Production Release-та T01–T08 және T10–T14 сценарийлері тексерілді; T09 бұған дейін 2026-12-04 күні Production publish-та тексерілген. Тест дерекқоры мен publish көшірмесі тексеруден соң жойылды.
-- `wwwroot/css/site.css` қосылғаннан кейін Release publish қайта құрылып, Production smoke test және CSS HTTP 200 тексерілді.
-- [17-identity-login.png](screenshots/17-identity-login.png) ағымдағы Identity-enabled Release жинағының кіру бетін көрсетеді. T10-де сол жинақтағы Student/Admin авторизацияланған беттері HTTP арқылы тексерілді; скриншот IIS deployment дәлелі емес.
-- Бұл орында IIS worker (`w3wp.exe`) орнатылмағандықтан IIS серверіне жариялау орындалмады. Hosting Bundle, Application Pool және сервер рұқсаттарын нақты IIS машинасында бөлек тексеру қажет.
-- `docs/VERIFICATION.md` ішіндегі бұрынғы қолмен тест/скриншот жазбалары тарихи дәлел; осы есептегі жаңа қайта тексерулерден бөлек қараңыз.
+## Dotnet тексеру
 
-## Қайта тексеру ортасы
-
-Windows, .NET SDK 9.0.306 (жоба target-і net8.0), Release publish output; Production environment; loopback HTTP; уақытша SQLite. Identity migration қолмен қолданылды, тіркелу/кіру және Student/Admin сценарийлері оқшауланған ортада орындалды. IIS бұл ортада орнатылмағандықтан нақты IIS deployment жасалмады.
-
-![Identity қосылған Release жинағының кіру беті](screenshots/17-identity-login.png)
+- `dotnet restore PersonalProfileApp.sln`: сәтті.
+- `dotnet build PersonalProfileApp.sln --no-restore`: 0 Warning, 0 Error.
+- `dotnet publish ... -c Release -o .\publish`: сәтті.
+- `dotnet test PersonalProfileApp.sln --no-build`: репозиторийде test project табылмағандықтан тест runner сценарийін іске қоспады; нақты Browser/HTTP T01-T15 нәтижелері жоғарыда берілді.

@@ -22,3 +22,17 @@
 4. **Қауіпсіздік** — production exception өңдеу, stack trace жасыру, конфигурацияны ортадан беру, upload шектеулері.
 5. **Жариялау және қалпына келтіру** — backup, тексерілген миграция, Release publish, IIS Hosting Bundle/No Managed Code, smoke test және rollback.
 6. **Нәтиже және шектеулер** — тексерілген сценарийлер, алғашқы Admin-ды құпия орта айнымалыларымен баптау және IIS-ке нақты орналастыру бұл ортада жасалмағанын түсіндіру.
+
+## REFLECTION
+
+### Неліктен Debug production-ready емес
+
+Debug режимінде developer exception page код пен stack trace көрсетуі мүмкін. Қате жолын, settings көзін және кітапханаларды сыртқы пайдаланушыға бермейді деп шығу қауіпті; сондықтан Production/Release жағдайда exception handler жалпы `/Home/Error` бетін ұсынады.
+
+### Migration-ды әр іске қосылымда орындалмауы
+
+Migration-ды қосуды `Program.cs`-те `Database.Migrate()` немесе `EnsureCreated()` жоқ. Әр іске қосылымда автоматты migration deployment downtime, параллель instance қақтығысы және бастапқы дерекқордан жоспарланбаған schema өзгерісіне әкелуі мүмкін. Migration backup/rollback жоспарымен қолмен қойылады.
+
+### Әрі қарай архитектуралық шешімді қалай өзгертемін
+
+Қазіргі MVC + EF Core Identity дизайн сақталатын. Production деңгейінде image upload service үшін separate object storage, migration-ды deployment pipeline/CD task ретінде бөлек орындау, background health check және centralized log/exception sink қосар едім. Identity Provider ретінде Azure Entra немесе external OAuth-ты пайдаланудың қауіпсіздігі жоғары, бірақ академиялық SQLite үлгісі үшін ASP.NET Identity сәйкес.
