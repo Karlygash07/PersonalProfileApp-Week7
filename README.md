@@ -201,6 +201,8 @@ Release publish нұсқасындағы Identity кіру бетінің скр
 
 2026-12-13 тексеру нәтижелері және дәлелдер [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) ішінде. CHECK TEST жауабы [docs/CHECK-TEST.md](docs/CHECK-TEST.md) ішінде. Қорғау жоспары [docs/DEFENSE.md](docs/DEFENSE.md) ішінде.
 
+Нағыз Browser/HTTP өту деректері [docs/screenshots/T-browser-evidence.json](docs/screenshots/T-browser-evidence.json) файлында сақталған. `T01-T15` соңғы өтуі loopback Release publish және оқшауланған SQLite дерекқоры арқылы Playwright/Chromium браузерімен орындалды. `dotnet test` үшін solution ішінде test project табылмады.
+
 Бұл машинада IIS/site орнатылмаған. Сондықтан:
 - IIS deployment орындалмады;
 - IIS URL не IIS publish скриншоты ойдан жазылмады;
